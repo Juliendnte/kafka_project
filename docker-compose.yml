@@ -1,16 +1,22 @@
+# Stack locale : Kafka (KRaft, 1 broker) + Kafka UI + Airflow (standalone).
+# Ports choisis pour ne pas entrer en conflit avec un autre projet Kafka/Airflow local :
+#   Kafka 9094 (hôte) | Kafka UI 8082 | Airflow 8090
+name: fuel-pipeline
+
 services:
   kafka:
     image: confluentinc/cp-kafka:7.7.1
     hostname: kafka
-    container_name: kafka
+    container_name: fuel-kafka
     ports:
-      - "9092:9092"
+      - "9094:9094"
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: "broker,controller"
       KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:29093"
-      KAFKA_LISTENERS: "PLAINTEXT://0.0.0.0:29092,CONTROLLER://0.0.0.0:29093,OUTSIDE://0.0.0.0:9092"
-      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:29092,OUTSIDE://localhost:9092"
+      # PLAINTEXT : réseau Docker (Airflow) | OUTSIDE : machine hôte (scripts, tests)
+      KAFKA_LISTENERS: "PLAINTEXT://0.0.0.0:29092,CONTROLLER://0.0.0.0:29093,OUTSIDE://0.0.0.0:9094"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:29092,OUTSIDE://localhost:9094"
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,OUTSIDE:PLAINTEXT"
       KAFKA_INTER_BROKER_LISTENER_NAME: "PLAINTEXT"
       KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
@@ -18,39 +24,85 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
-      CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"   # topics créés explicitement (partitions maîtrisées)
+      CLUSTER_ID: "ZnVlbC1waXBlbGluZS0wMQ"
     volumes:
       - kafka_data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-broker-api-versions --bootstrap-server localhost:29092 > /dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+
+  # Création des topics au démarrage (idempotent : --if-not-exists).
+  kafka-init:
+    image: confluentinc/cp-kafka:7.7.1
+    container_name: fuel-kafka-init
+    depends_on:
+      kafka:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -e
+        B=kafka:29092
+        kafka-topics --bootstrap-server $$B --create --if-not-exists --topic fuel.prices.raw       --partitions 3 --replication-factor 1 --config retention.ms=604800000
+        kafka-topics --bootstrap-server $$B --create --if-not-exists --topic fuel.prices.validated --partitions 3 --replication-factor 1 --config retention.ms=604800000
+        kafka-topics --bootstrap-server $$B --create --if-not-exists --topic fuel.prices.dlq       --partitions 1 --replication-factor 1 --config retention.ms=2592000000
+        kafka-topics --bootstrap-server $$B --describe --topic 'fuel.prices.*'
+    restart: "no"
+
   kafka-ui:
     image: provectuslabs/kafka-ui:latest
-    container_name: kafka-ui
+    container_name: fuel-kafka-ui
     ports:
-      - "8081:8080"
+      - "8082:8080"
     environment:
-      KAFKA_CLUSTERS_0_NAME: "local"
+      KAFKA_CLUSTERS_0_NAME: "fuel-local"
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: "kafka:29092"
     depends_on:
-      - kafka
+      kafka:
+        condition: service_healthy
+
   airflow:
     image: apache/airflow:2.10.5
-    container_name: airflow
+    container_name: fuel-airflow
     ports:
-      - "8080:8080"
+      - "8090:8080"
+    env_file:
+      - path: .env
+        required: false
     environment:
-      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+      AIRFLOW__SCHEDULER__DAG_DIR_LIST_INTERVAL: "30"
       AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "true"
+      # Compte admin créé au démarrage (local uniquement !)
+      _AIRFLOW_DB_MIGRATE: "true"
+      _AIRFLOW_WWW_USER_CREATE: "true"
+      _AIRFLOW_WWW_USER_USERNAME: admin
+      _AIRFLOW_WWW_USER_PASSWORD: admin
+      _PIP_ADDITIONAL_REQUIREMENTS: "confluent-kafka>=2.6,<3 jsonschema>=4.21,<5"
+      # Prioritaires sur .env : à l'intérieur de Docker, Kafka s'appelle kafka:29092
       KAFKA_BOOTSTRAP_SERVERS: "kafka:29092"
-      _PIP_ADDITIONAL_REQUIREMENTS: "confluent-kafka"
+      PROJECT_DIR: /opt/airflow/project
     volumes:
-      - airflow_data:/opt/airflow
+      - airflow_home:/opt/airflow
       - ./airflow/dags:/opt/airflow/dags
       - ./airflow/logs:/opt/airflow/logs
       - .:/opt/airflow/project
     depends_on:
-      - kafka
+      kafka-init:
+        condition: service_completed_successfully
     command: standalone
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8080/health | grep -q healthy"]
+      interval: 20s
+      timeout: 10s
+      retries: 15
+      start_period: 60s
+
 volumes:
   kafka_data:
-  airflow_data:
+  airflow_home:
