@@ -1,9 +1,13 @@
 [project]
-name = "kafka-project"
-version = "0.1.0"
-description = "Add your description here"
-readme = "README.md"
-requires-python = ">=3.14"
-dependencies = [
-    "confluent-kafka>=2.16.2",
-]
+name = "fuel-prices-pipeline"
+version = "1.0.0"
+description = "Pipeline d'ingestion API -> Kafka -> Airflow -> validation/DLQ (prix des carburants)"
+requires-python = ">=3.10"
+dependencies = ["confluent-kafka>=2.6,<3", "requests>=2.31,<3", "jsonschema>=4.21,<5"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

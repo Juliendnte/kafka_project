@@ -1,0 +1,4 @@
+# Dépendances du pipeline (installées aussi dans le conteneur Airflow)
+confluent-kafka>=2.6,<3
+requests>=2.31,<3
+jsonschema>=4.21,<5

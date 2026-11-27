@@ -1,2 +1,14 @@
-.idea
 .env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.idea/
+.DS_Store
+# Données produites : volumineuses et régénérables -> hors dépôt
+data/input/*
+data/output/*
+!data/input/.gitkeep
+!data/output/.gitkeep
+airflow/logs/*
+!airflow/logs/.gitkeep
