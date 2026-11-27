@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Commande",
+  "type": "object",
+  "required": ["id", "produit", "quantite"],
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "produit": {"type": "string", "minLength": 1},
+    "quantite": {"type": "integer", "minimum": 1},
+    "prix": {"type": "number", "minimum": 0}
+  }
+}

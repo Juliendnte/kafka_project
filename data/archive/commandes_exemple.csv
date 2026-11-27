@@ -1,0 +1,6 @@
+id,produit,quantite,prix
+C001,livre,2,12.5
+C002,stylo,10,1.2
+C003,cahier,0,3.0
+C004,,1,5
+C005,sac,1,25

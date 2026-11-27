@@ -41,9 +41,15 @@ services:
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
       AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "true"
+      KAFKA_BOOTSTRAP_SERVERS: "kafka:29092"
+      _PIP_ADDITIONAL_REQUIREMENTS: "confluent-kafka"
     volumes:
-      - ./dags:/opt/airflow/dags
       - airflow_data:/opt/airflow
+      - ./airflow/dags:/opt/airflow/dags
+      - ./airflow/logs:/opt/airflow/logs
+      - .:/opt/airflow/project
+    depends_on:
+      - kafka
     command: standalone
 volumes:
   kafka_data:

@@ -1,0 +1,85 @@
+[2026-11-27T09:13:51.749+0000] {processor.py:186} INFO - Started process (PID=79) to work on /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:13:51.750+0000] {processor.py:914} INFO - Processing file /opt/airflow/dags/ingestion_dag.py for tasks to queue
+[2026-11-27T09:13:51.751+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:13:51.750+0000] {dagbag.py:588} INFO - Filling up the DagBag from /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:13:51.758+0000] {processor.py:925} INFO - DAG(s) 'ingestion_kafka' retrieved from /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:13:51.809+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:13:51.809+0000] {override.py:1912} INFO - Created Permission View: can read on DAG:ingestion_kafka
+[2026-11-27T09:13:51.813+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:13:51.813+0000] {override.py:1912} INFO - Created Permission View: can edit on DAG:ingestion_kafka
+[2026-11-27T09:13:51.815+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:13:51.815+0000] {override.py:1912} INFO - Created Permission View: can delete on DAG:ingestion_kafka
+[2026-11-27T09:13:51.819+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:13:51.819+0000] {override.py:1912} INFO - Created Permission View: can read on DAG Run:ingestion_kafka
+[2026-11-27T09:13:51.821+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:13:51.820+0000] {override.py:1912} INFO - Created Permission View: menu access on DAG Run:ingestion_kafka
+[2026-11-27T09:13:51.823+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:13:51.822+0000] {override.py:1912} INFO - Created Permission View: can create on DAG Run:ingestion_kafka
+[2026-11-27T09:13:51.825+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:13:51.825+0000] {override.py:1912} INFO - Created Permission View: can delete on DAG Run:ingestion_kafka
+[2026-11-27T09:13:51.825+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:13:51.825+0000] {dag.py:3239} INFO - Sync 1 DAGs
+[2026-11-27T09:13:51.829+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:13:51.829+0000] {dag.py:3262} INFO - Creating ORM DAG for ingestion_kafka
+[2026-11-27T09:13:51.833+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:13:51.833+0000] {dag.py:4180} INFO - Setting next_dagrun for ingestion_kafka to 2026-11-27 09:05:00+00:00, run_after=2026-11-27 09:10:00+00:00
+[2026-11-27T09:13:51.840+0000] {processor.py:208} INFO - Processing /opt/airflow/dags/ingestion_dag.py took 0.094 seconds
+[2026-11-27T09:14:22.857+0000] {processor.py:186} INFO - Started process (PID=102) to work on /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:14:22.858+0000] {processor.py:914} INFO - Processing file /opt/airflow/dags/ingestion_dag.py for tasks to queue
+[2026-11-27T09:14:22.860+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:14:22.859+0000] {dagbag.py:588} INFO - Filling up the DagBag from /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:14:22.877+0000] {processor.py:925} INFO - DAG(s) 'ingestion_kafka' retrieved from /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:14:22.898+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:14:22.898+0000] {dag.py:3239} INFO - Sync 1 DAGs
+[2026-11-27T09:14:22.912+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:14:22.911+0000] {dag.py:4180} INFO - Setting next_dagrun for ingestion_kafka to 2026-11-27 09:05:00+00:00, run_after=2026-11-27 09:10:00+00:00
+[2026-11-27T09:14:22.923+0000] {processor.py:208} INFO - Processing /opt/airflow/dags/ingestion_dag.py took 0.071 seconds
+[2026-11-27T09:14:53.106+0000] {processor.py:186} INFO - Started process (PID=103) to work on /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:14:53.107+0000] {processor.py:914} INFO - Processing file /opt/airflow/dags/ingestion_dag.py for tasks to queue
+[2026-11-27T09:14:53.110+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:14:53.109+0000] {dagbag.py:588} INFO - Filling up the DagBag from /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:14:53.126+0000] {processor.py:925} INFO - DAG(s) 'ingestion_kafka' retrieved from /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:14:53.155+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:14:53.155+0000] {dag.py:3239} INFO - Sync 1 DAGs
+[2026-11-27T09:14:53.172+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:14:53.172+0000] {dag.py:4180} INFO - Setting next_dagrun for ingestion_kafka to 2026-11-27 09:05:00+00:00, run_after=2026-11-27 09:10:00+00:00
+[2026-11-27T09:14:53.181+0000] {processor.py:208} INFO - Processing /opt/airflow/dags/ingestion_dag.py took 0.083 seconds
+[2026-11-27T09:15:23.347+0000] {processor.py:186} INFO - Started process (PID=155) to work on /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:15:23.348+0000] {processor.py:914} INFO - Processing file /opt/airflow/dags/ingestion_dag.py for tasks to queue
+[2026-11-27T09:15:23.350+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:15:23.350+0000] {dagbag.py:588} INFO - Filling up the DagBag from /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:15:23.360+0000] {processor.py:925} INFO - DAG(s) 'ingestion_kafka' retrieved from /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:15:23.376+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:15:23.375+0000] {dag.py:3239} INFO - Sync 1 DAGs
+[2026-11-27T09:15:23.392+0000] {processor.py:208} INFO - Processing /opt/airflow/dags/ingestion_dag.py took 0.051 seconds
+[2026-11-27T09:15:53.600+0000] {processor.py:186} INFO - Started process (PID=156) to work on /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:15:53.601+0000] {processor.py:914} INFO - Processing file /opt/airflow/dags/ingestion_dag.py for tasks to queue
+[2026-11-27T09:15:53.603+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:15:53.602+0000] {dagbag.py:588} INFO - Filling up the DagBag from /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:15:53.614+0000] {processor.py:925} INFO - DAG(s) 'ingestion_kafka' retrieved from /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:15:53.628+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:15:53.628+0000] {dag.py:3239} INFO - Sync 1 DAGs
+[2026-11-27T09:15:53.637+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:15:53.637+0000] {dag.py:4180} INFO - Setting next_dagrun for ingestion_kafka to 2026-11-27 09:10:00+00:00, run_after=2026-11-27 09:15:00+00:00
+[2026-11-27T09:15:53.644+0000] {processor.py:208} INFO - Processing /opt/airflow/dags/ingestion_dag.py took 0.051 seconds
+[2026-11-27T09:17:29.746+0000] {processor.py:186} INFO - Started process (PID=80) to work on /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:17:29.747+0000] {processor.py:914} INFO - Processing file /opt/airflow/dags/ingestion_dag.py for tasks to queue
+[2026-11-27T09:17:29.749+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:17:29.748+0000] {dagbag.py:588} INFO - Filling up the DagBag from /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:17:29.755+0000] {processor.py:925} INFO - DAG(s) 'ingestion_kafka' retrieved from /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:17:29.808+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:17:29.808+0000] {override.py:1912} INFO - Created Permission View: can read on DAG:ingestion_kafka
+[2026-11-27T09:17:29.812+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:17:29.812+0000] {override.py:1912} INFO - Created Permission View: can delete on DAG:ingestion_kafka
+[2026-11-27T09:17:29.814+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:17:29.814+0000] {override.py:1912} INFO - Created Permission View: can edit on DAG:ingestion_kafka
+[2026-11-27T09:17:29.817+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:17:29.817+0000] {override.py:1912} INFO - Created Permission View: can read on DAG Run:ingestion_kafka
+[2026-11-27T09:17:29.819+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:17:29.819+0000] {override.py:1912} INFO - Created Permission View: menu access on DAG Run:ingestion_kafka
+[2026-11-27T09:17:29.821+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:17:29.821+0000] {override.py:1912} INFO - Created Permission View: can delete on DAG Run:ingestion_kafka
+[2026-11-27T09:17:29.823+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:17:29.823+0000] {override.py:1912} INFO - Created Permission View: can create on DAG Run:ingestion_kafka
+[2026-11-27T09:17:29.823+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:17:29.823+0000] {dag.py:3239} INFO - Sync 1 DAGs
+[2026-11-27T09:17:29.829+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:17:29.829+0000] {dag.py:3262} INFO - Creating ORM DAG for ingestion_kafka
+[2026-11-27T09:17:29.834+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:17:29.834+0000] {dag.py:4180} INFO - Setting next_dagrun for ingestion_kafka to 2026-11-27 09:10:00+00:00, run_after=2026-11-27 09:15:00+00:00
+[2026-11-27T09:17:29.840+0000] {processor.py:208} INFO - Processing /opt/airflow/dags/ingestion_dag.py took 0.098 seconds
+[2026-11-27T09:18:00.895+0000] {processor.py:186} INFO - Started process (PID=103) to work on /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:18:00.897+0000] {processor.py:914} INFO - Processing file /opt/airflow/dags/ingestion_dag.py for tasks to queue
+[2026-11-27T09:18:00.899+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:18:00.899+0000] {dagbag.py:588} INFO - Filling up the DagBag from /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:18:00.911+0000] {processor.py:925} INFO - DAG(s) 'ingestion_kafka' retrieved from /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:18:00.928+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:18:00.928+0000] {dag.py:3239} INFO - Sync 1 DAGs
+[2026-11-27T09:18:00.940+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:18:00.940+0000] {dag.py:4180} INFO - Setting next_dagrun for ingestion_kafka to 2026-11-27 09:10:00+00:00, run_after=2026-11-27 09:15:00+00:00
+[2026-11-27T09:18:00.950+0000] {processor.py:208} INFO - Processing /opt/airflow/dags/ingestion_dag.py took 0.061 seconds
+[2026-11-27T09:18:31.156+0000] {processor.py:186} INFO - Started process (PID=105) to work on /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:18:31.157+0000] {processor.py:914} INFO - Processing file /opt/airflow/dags/ingestion_dag.py for tasks to queue
+[2026-11-27T09:18:31.159+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:18:31.159+0000] {dagbag.py:588} INFO - Filling up the DagBag from /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:18:31.171+0000] {processor.py:925} INFO - DAG(s) 'ingestion_kafka' retrieved from /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:18:31.187+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:18:31.187+0000] {dag.py:3239} INFO - Sync 1 DAGs
+[2026-11-27T09:18:31.198+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:18:31.198+0000] {dag.py:4180} INFO - Setting next_dagrun for ingestion_kafka to 2026-11-27 09:10:00+00:00, run_after=2026-11-27 09:15:00+00:00
+[2026-11-27T09:18:31.205+0000] {processor.py:208} INFO - Processing /opt/airflow/dags/ingestion_dag.py took 0.057 seconds
+[2026-11-27T09:19:01.450+0000] {processor.py:186} INFO - Started process (PID=132) to work on /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:19:01.451+0000] {processor.py:914} INFO - Processing file /opt/airflow/dags/ingestion_dag.py for tasks to queue
+[2026-11-27T09:19:01.453+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:19:01.453+0000] {dagbag.py:588} INFO - Filling up the DagBag from /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:19:01.464+0000] {processor.py:925} INFO - DAG(s) 'ingestion_kafka' retrieved from /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:19:01.480+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:19:01.480+0000] {dag.py:3239} INFO - Sync 1 DAGs
+[2026-11-27T09:19:01.489+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:19:01.489+0000] {dag.py:4180} INFO - Setting next_dagrun for ingestion_kafka to 2026-11-27 09:15:00+00:00, run_after=2026-11-27 09:20:00+00:00
+[2026-11-27T09:19:01.497+0000] {processor.py:208} INFO - Processing /opt/airflow/dags/ingestion_dag.py took 0.054 seconds
+[2026-11-27T09:19:31.675+0000] {processor.py:186} INFO - Started process (PID=133) to work on /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:19:31.676+0000] {processor.py:914} INFO - Processing file /opt/airflow/dags/ingestion_dag.py for tasks to queue
+[2026-11-27T09:19:31.679+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:19:31.679+0000] {dagbag.py:588} INFO - Filling up the DagBag from /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:19:31.694+0000] {processor.py:925} INFO - DAG(s) 'ingestion_kafka' retrieved from /opt/airflow/dags/ingestion_dag.py
+[2026-11-27T09:19:31.710+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:19:31.710+0000] {dag.py:3239} INFO - Sync 1 DAGs
+[2026-11-27T09:19:31.719+0000] {logging_mixin.py:190} INFO - [2026-11-27T09:19:31.719+0000] {dag.py:4180} INFO - Setting next_dagrun for ingestion_kafka to 2026-11-27 09:15:00+00:00, run_after=2026-11-27 09:20:00+00:00
+[2026-11-27T09:19:31.728+0000] {processor.py:208} INFO - Processing /opt/airflow/dags/ingestion_dag.py took 0.059 seconds

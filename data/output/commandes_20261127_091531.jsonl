@@ -1,0 +1,8 @@
+{"id": 0, "produit": "livre", "quantite": 1}
+{"id": 1, "produit": "livre", "quantite": 2}
+{"id": 2, "produit": "livre", "quantite": 3}
+{"id": 3, "produit": "livre", "quantite": 4}
+{"id": 4, "produit": "livre", "quantite": 5}
+{"id": "C001", "produit": "livre", "quantite": 2, "prix": 12.5}
+{"id": "C002", "produit": "stylo", "quantite": 10, "prix": 1.2}
+{"id": "C005", "produit": "sac", "quantite": 1, "prix": 25.0}
