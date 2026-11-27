@@ -1,90 +1,536 @@
-[2026-11-27T09:13:51.711+0000] {manager.py:483} INFO - Processing files using up to 1 processes at a time 
-[2026-11-27T09:13:51.711+0000] {manager.py:484} INFO - Process each file at most once every 30 seconds
-[2026-11-27T09:13:51.711+0000] {manager.py:485} INFO - Checking for new files in /opt/airflow/dags every 300 seconds
-[2026-11-27T09:13:51.712+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
-[2026-11-27T09:13:51.713+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
-[2026-11-27T09:13:51.846+0000] {manager.py:997} INFO - 
+[2026-11-27T12:51:06.935+0000] {manager.py:483} INFO - Processing files using up to 1 processes at a time 
+[2026-11-27T12:51:06.936+0000] {manager.py:484} INFO - Process each file at most once every 30 seconds
+[2026-11-27T12:51:06.936+0000] {manager.py:485} INFO - Checking for new files in /opt/airflow/dags every 30 seconds
+[2026-11-27T12:51:06.936+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T12:51:06.944+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T12:51:07.198+0000] {manager.py:997} INFO - 
 ================================================================================
 DAG File Processing Stats
 
-File Path                           PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
-----------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
-/opt/airflow/dags/ingestion_dag.py                           1           0  0.10s           2026-11-27T09:13:51                      45
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.21s           2026-11-27T12:51:07                      45
 ================================================================================
-[2026-11-27T09:14:22.953+0000] {manager.py:997} INFO - 
-================================================================================
-DAG File Processing Stats
-
-File Path                           PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
-----------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
-/opt/airflow/dags/ingestion_dag.py                           1           0  0.11s           2026-11-27T09:14:22                      12
-================================================================================
-[2026-11-27T09:14:53.193+0000] {manager.py:997} INFO - 
+[2026-11-27T12:51:36.940+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T12:51:36.944+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T12:51:38.103+0000] {manager.py:997} INFO - 
 ================================================================================
 DAG File Processing Stats
 
-File Path                           PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
-----------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
-/opt/airflow/dags/ingestion_dag.py                           1           0  0.11s           2026-11-27T09:14:53                      12
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T12:51:38                      12
 ================================================================================
-[2026-11-27T09:15:23.442+0000] {manager.py:997} INFO - 
-================================================================================
-DAG File Processing Stats
-
-File Path                           PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
-----------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
-/opt/airflow/dags/ingestion_dag.py                           1           0  0.11s           2026-11-27T09:15:23                      12
-================================================================================
-[2026-11-27T09:15:53.694+0000] {manager.py:997} INFO - 
+[2026-11-27T12:52:28.893+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T12:52:28.894+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T12:52:29.006+0000] {manager.py:997} INFO - 
 ================================================================================
 DAG File Processing Stats
 
-File Path                           PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
-----------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
-/opt/airflow/dags/ingestion_dag.py                           1           0  0.11s           2026-11-27T09:15:53                      12
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T12:52:29                      12
 ================================================================================
-[2026-11-27T09:17:29.706+0000] {manager.py:483} INFO - Processing files using up to 1 processes at a time 
-[2026-11-27T09:17:29.706+0000] {manager.py:484} INFO - Process each file at most once every 30 seconds
-[2026-11-27T09:17:29.706+0000] {manager.py:485} INFO - Checking for new files in /opt/airflow/dags every 300 seconds
-[2026-11-27T09:17:29.707+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
-[2026-11-27T09:17:29.708+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
-[2026-11-27T09:17:29.845+0000] {manager.py:997} INFO - 
+[2026-11-27T12:52:58.950+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T12:52:58.955+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T12:52:59.161+0000] {manager.py:997} INFO - 
 ================================================================================
 DAG File Processing Stats
 
-File Path                           PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
-----------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
-/opt/airflow/dags/ingestion_dag.py                           1           0  0.10s           2026-11-27T09:17:29                      45
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.10s           2026-11-27T12:52:59                      12
 ================================================================================
-[2026-11-27T09:18:00.985+0000] {manager.py:997} INFO - 
-================================================================================
-DAG File Processing Stats
-
-File Path                           PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
-----------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
-/opt/airflow/dags/ingestion_dag.py                           1           0  0.11s           2026-11-27T09:18:00                      12
-================================================================================
-[2026-11-27T09:18:31.247+0000] {manager.py:997} INFO - 
+[2026-11-27T12:53:29.058+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T12:53:29.061+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T12:53:29.667+0000] {manager.py:997} INFO - 
 ================================================================================
 DAG File Processing Stats
 
-File Path                           PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
-----------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
-/opt/airflow/dags/ingestion_dag.py                           1           0  0.11s           2026-11-27T09:18:31                      12
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T12:53:29                      12
 ================================================================================
-[2026-11-27T09:19:01.544+0000] {manager.py:997} INFO - 
-================================================================================
-DAG File Processing Stats
-
-File Path                           PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
-----------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
-/opt/airflow/dags/ingestion_dag.py                           1           0  0.11s           2026-11-27T09:19:01                      12
-================================================================================
-[2026-11-27T09:19:31.767+0000] {manager.py:997} INFO - 
+[2026-11-27T12:54:00.212+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T12:54:00.213+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T12:54:00.323+0000] {manager.py:997} INFO - 
 ================================================================================
 DAG File Processing Stats
 
-File Path                           PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
-----------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
-/opt/airflow/dags/ingestion_dag.py                           1           0  0.11s           2026-11-27T09:19:31                      12
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.10s           2026-11-27T12:54:00                      12
+================================================================================
+[2026-11-27T12:54:30.252+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T12:54:30.256+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T12:54:31.409+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.10s           2026-11-27T12:54:31                      12
+================================================================================
+[2026-11-27T12:55:02.531+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T12:55:02.532+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T12:55:02.643+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T12:55:02                      12
+================================================================================
+[2026-11-27T12:55:32.568+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T12:55:32.571+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T12:55:33.746+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T12:55:33                      12
+================================================================================
+[2026-11-27T12:56:02.641+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T12:56:02.646+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T12:56:04.871+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T12:56:04                      12
+================================================================================
+[2026-11-27T12:56:32.724+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T12:56:32.729+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T12:56:35.995+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.10s           2026-11-27T12:56:35                      12
+================================================================================
+[2026-11-27T12:57:02.812+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T12:57:02.817+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T12:57:06.128+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T12:57:06                      12
+================================================================================
+[2026-11-27T12:57:32.900+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T12:57:32.907+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T12:57:36.849+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T12:57:36                      12
+================================================================================
+[2026-11-27T12:58:02.993+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T12:58:02.999+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T12:58:07.206+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T12:58:07                      12
+================================================================================
+[2026-11-27T12:58:33.086+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T12:58:33.092+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T12:58:37.519+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T12:58:37                      12
+================================================================================
+[2026-11-27T12:59:03.182+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T12:59:03.184+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T12:59:07.847+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T12:59:07                      12
+================================================================================
+[2026-11-27T12:59:33.266+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T12:59:33.272+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T12:59:38.219+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T12:59:38                      12
+================================================================================
+[2026-11-27T13:00:04.583+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:00:04.584+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:00:10.400+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:00:10                      12
+================================================================================
+[2026-11-27T13:00:34.629+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:00:34.633+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:00:41.456+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.21s           2026-11-27T13:00:41                      12
+================================================================================
+[2026-11-27T13:01:04.704+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:01:04.709+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:01:11.816+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:01:11                      12
+================================================================================
+[2026-11-27T13:01:34.785+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:01:34.789+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:01:42.175+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:01:42                      12
+================================================================================
+[2026-11-27T13:02:04.873+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:02:04.888+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:02:12.524+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:02:12                      12
+================================================================================
+[2026-11-27T13:02:34.969+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:02:34.975+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:02:42.882+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:02:42                      12
+================================================================================
+[2026-11-27T13:03:05.040+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:03:05.044+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:03:13.227+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:03:13                      12
+================================================================================
+[2026-11-27T13:03:35.122+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:03:35.126+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:03:43.581+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:03:43                      12
+================================================================================
+[2026-11-27T13:04:05.212+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:04:05.218+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:04:13.947+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:04:13                      12
+================================================================================
+[2026-11-27T13:04:35.304+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:04:35.309+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:04:44.273+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:04:44                      12
+================================================================================
+[2026-11-27T13:05:01.234+0000] {manager.py:483} INFO - Processing files using up to 1 processes at a time 
+[2026-11-27T13:05:01.235+0000] {manager.py:484} INFO - Process each file at most once every 30 seconds
+[2026-11-27T13:05:01.235+0000] {manager.py:485} INFO - Checking for new files in /opt/airflow/dags every 30 seconds
+[2026-11-27T13:05:01.235+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:05:01.237+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:05:01.384+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.10s           2026-11-27T13:05:01                      12
+================================================================================
+[2026-11-27T13:05:31.266+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:05:31.272+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:05:31.504+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:05:31                      12
+================================================================================
+[2026-11-27T13:06:01.355+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:06:01.357+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:06:01.862+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:06:01                      12
+================================================================================
+[2026-11-27T13:06:31.426+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:06:31.431+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:06:32.212+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:06:32                      12
+================================================================================
+[2026-11-27T13:07:01.507+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:07:01.511+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:07:02.570+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:07:02                      12
+================================================================================
+[2026-11-27T13:07:31.581+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:07:31.585+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:07:32.915+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:07:32                      12
+================================================================================
+[2026-11-27T13:08:01.666+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:08:01.670+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:08:03.031+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:08:03                      12
+================================================================================
+[2026-11-27T13:08:31.755+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:08:31.760+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:08:33.523+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:08:33                      12
+================================================================================
+[2026-11-27T13:09:01.846+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:09:01.850+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:09:03.865+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:09:03                      12
+================================================================================
+[2026-11-27T13:09:31.919+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:09:31.924+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:09:34.210+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:09:34                      12
+================================================================================
+[2026-11-27T13:10:01.996+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:10:02.000+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:10:04.487+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:10:04                      12
+================================================================================
+[2026-11-27T13:10:32.076+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:10:32.082+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:10:34.608+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:10:34                      12
+================================================================================
+[2026-11-27T13:11:02.159+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:11:02.165+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:11:05.092+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:11:05                      12
+================================================================================
+[2026-11-27T13:11:32.249+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:11:32.253+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:11:35.458+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:11:35                      12
+================================================================================
+[2026-11-27T13:12:02.332+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:12:02.336+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:12:05.817+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:12:05                      12
+================================================================================
+[2026-11-27T13:12:32.416+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:12:32.420+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:12:36.077+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.12s           2026-11-27T13:12:36                      12
+================================================================================
+[2026-11-27T13:13:02.506+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:13:02.512+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:13:06.525+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:13:06                      12
+================================================================================
+[2026-11-27T13:13:32.593+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:13:32.598+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:13:36.880+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:13:36                      12
+================================================================================
+[2026-11-27T13:14:02.674+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:14:02.682+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:14:07.257+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.12s           2026-11-27T13:14:07                      12
+================================================================================
+[2026-11-27T13:14:32.777+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:14:32.782+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:14:37.576+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:14:37                      12
+================================================================================
+[2026-11-27T13:15:02.780+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:15:02.784+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:15:07.937+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:15:07                      12
+================================================================================
+[2026-11-27T13:18:20.244+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:18:20.249+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:18:27.204+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.12s           2026-11-27T13:18:20                      12
+================================================================================
+[2026-11-27T13:18:50.473+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:18:50.478+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:18:57.435+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:18:50                      12
+================================================================================
+[2026-11-27T13:19:20.717+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:19:20.721+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:19:27.669+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:19:20                      12
+================================================================================
+[2026-11-27T13:19:51.662+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:19:51.664+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:19:57.880+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.10s           2026-11-27T13:19:51                      12
+================================================================================
+[2026-11-27T13:20:22.181+0000] {manager.py:821} INFO - Searching for files in /opt/airflow/dags
+[2026-11-27T13:20:22.185+0000] {manager.py:824} INFO - There are 1 files in /opt/airflow/dags
+[2026-11-27T13:20:28.132+0000] {manager.py:997} INFO - 
+================================================================================
+DAG File Processing Stats
+
+File Path                             PID    Runtime      # DAGs    # Errors  Last Runtime    Last Run               Last # of DB Queries
+------------------------------------  -----  ---------  --------  ----------  --------------  -------------------  ----------------------
+/opt/airflow/dags/fuel_prices_dag.py                           1           0  0.11s           2026-11-27T13:20:22                      12
 ================================================================================
