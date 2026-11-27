@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/schemas/fuel/price_observation/v1",
+  "title": "PriceObservation",
+  "description": "Contrat de données v1 : un prix observé pour un carburant dans une station, à une date de mise à jour donnée (topic fuel.prices.validated).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id", "correlation_id", "run_id", "source", "schema_version",
+    "station_id", "fuel_type", "price_eur", "price_updated_at",
+    "postal_code", "city", "department_code", "extracted_at"
+  ],
+  "properties": {
+    "event_id": {
+      "description": "Clé de déduplication : sha256(station_id|fuel_type|price_updated_at|price_eur).",
+      "type": "string", "pattern": "^[0-9a-f]{64}$"
+    },
+    "correlation_id": {
+      "description": "UUID attribué à l'extraction, propagé jusqu'au stockage / à la DLQ.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "run_id": {"type": "string", "minLength": 1},
+    "source": {"type": "string", "minLength": 1},
+    "schema_version": {"const": 1},
+    "station_id": {
+      "description": "Identifiant officiel de la station (8 chiffres, commence par le code postal).",
+      "type": "integer", "minimum": 1000000, "maximum": 99999999
+    },
+    "fuel_type": {"enum": ["GAZOLE", "SP95", "SP98", "E10", "E85", "GPLC"]},
+    "price_eur": {
+      "description": "Prix TTC au litre en euros. Bornes larges mais réalistes.",
+      "type": "number", "exclusiveMinimum": 0.3, "maximum": 5.0
+    },
+    "price_updated_at": {
+      "description": "Date de mise à jour du prix par la station, UTC ISO-8601.",
+      "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "postal_code": {"type": "string", "pattern": "^\\d{5}$"},
+    "city": {"type": "string", "minLength": 1, "maxLength": 100},
+    "address": {"type": ["string", "null"], "maxLength": 300},
+    "department_code": {"type": "string", "pattern": "^(\\d{2}|2A|2B|97\\d)$"},
+    "latitude": {"type": ["number", "null"], "minimum": -90, "maximum": 90},
+    "longitude": {"type": ["number", "null"], "minimum": -180, "maximum": 180},
+    "extracted_at": {
+      "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    }
+  }
+}
