@@ -12,3 +12,6 @@ data/output/*
 !data/output/.gitkeep
 airflow/logs/*
 !airflow/logs/.gitkeep
+
+airflow/logs/
+data/
