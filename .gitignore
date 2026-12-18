@@ -13,4 +13,5 @@ data/output/*
 airflow/logs/*
 !airflow/logs/.gitkeep
 
-data/airflow/logs/
+data/
+airflow/logs/
