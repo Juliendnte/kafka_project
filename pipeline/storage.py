@@ -67,6 +67,36 @@ CREATE TABLE IF NOT EXISTS pipeline_runs (
     updated_at    TEXT NOT NULL
 );
 
+-- État courant de chaque alerte (déduplication, cooldown, résolution).
+CREATE TABLE IF NOT EXISTS alert_state (
+    fingerprint    TEXT PRIMARY KEY,   -- règle[:clé], ex. consumer_lag:fuel-loader
+    name           TEXT NOT NULL,
+    status         TEXT NOT NULL,      -- firing | resolved
+    severity       TEXT NOT NULL,
+    source         TEXT NOT NULL,      -- évaluateur qui l'a levée (ingestion, monitoring, airflow)
+    message        TEXT,
+    value          TEXT,
+    first_seen     TEXT NOT NULL,
+    last_seen      TEXT NOT NULL,
+    last_notified  TEXT,
+    notify_count   INTEGER NOT NULL DEFAULT 0,
+    resolved_at    TEXT,
+    context        TEXT                -- JSON : DAG, run, tâche, liens... (réutilisé à la résolution)
+);
+
+-- Historique de toutes les décisions (envoyée, dédupliquée, silencée, résolue).
+CREATE TABLE IF NOT EXISTS alert_events (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts           TEXT NOT NULL,
+    fingerprint  TEXT NOT NULL,
+    action       TEXT NOT NULL,        -- fired | escalated | reminder | suppressed | silenced | resolved | logged
+    severity     TEXT NOT NULL,
+    source       TEXT NOT NULL,
+    message      TEXT,
+    channels     TEXT                  -- JSON {canal: ok/erreur}
+);
+CREATE INDEX IF NOT EXISTS ix_alert_events_ts ON alert_events(ts);
+
 CREATE VIEW IF NOT EXISTS v_latest_prices AS
 SELECT o.*
 FROM price_observations o
@@ -95,6 +125,7 @@ def connect(db_path: Path | str = PATHS.db_path):
     conn.row_factory = sqlite3.Row
     try:
         conn.executescript(DDL)
+        _migrate(conn)
         yield conn
         conn.commit()
     except Exception:
@@ -102,6 +133,13 @@ def connect(db_path: Path | str = PATHS.db_path):
         raise
     finally:
         conn.close()
+
+
+def _migrate(conn: sqlite3.Connection) -> None:
+    """Ajoute les colonnes apparues après la création d'une base existante."""
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(alert_state)")}
+    if "context" not in cols:
+        conn.execute("ALTER TABLE alert_state ADD COLUMN context TEXT")
 
 
 def insert_observations(conn: sqlite3.Connection, rows: list[dict[str, Any]]) -> int:
