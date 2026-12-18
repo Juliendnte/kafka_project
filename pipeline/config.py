@@ -56,21 +56,75 @@ class PathsConfig:
     schema_path: Path = PROJECT_DIR / "validation" / "schemas" / "price_observation.schema.json"
 
 
+def _env_hours(name: str, default: str) -> tuple[int, int]:
+    start, end = os.getenv(name, default).split("-")
+    return int(start), int(end)
+
+
 @dataclass(frozen=True)
 class AlertThresholds:
-    # Taux de messages rejetés (DLQ / brut) au-delà duquel on alerte.
+    """Seuils d'alerte. Valeurs par défaut fixées à partir des mesures réelles
+    (voir docs/05_alerting.md : « valeur nominale » puis « écart inacceptable »)."""
+    # Heures d'activité des stations (heure de Paris) : hors de cette plage, peu ou pas de
+    # mises à jour -> on n'alerte ni sur le volume, ni sur la fraîcheur "warning".
+    timezone: str = os.getenv("ALERT_TIMEZONE", "Europe/Paris")
+    active_hours: tuple[int, int] = field(default_factory=lambda: _env_hours("ALERT_ACTIVE_HOURS", "8-18"))
+    # Taux de messages rejetés (DLQ / messages routés) au-delà duquel on alerte.
     dlq_rate_warning: float = float(os.getenv("ALERT_DLQ_RATE_WARNING", "0.05"))
     dlq_rate_critical: float = float(os.getenv("ALERT_DLQ_RATE_CRITICAL", "0.30"))
-    # Fraîcheur : âge (minutes) du prix le plus récent reçu de la source.
-    freshness_warning_min: int = int(os.getenv("ALERT_FRESHNESS_WARNING_MIN", "180"))
-    freshness_critical_min: int = int(os.getenv("ALERT_FRESHNESS_CRITICAL_MIN", "1440"))
-    # Volume minimal attendu par exécution (0 = la source ne renvoie rien).
+    # Fraîcheur : âge (minutes) du prix le plus récent connu.
+    freshness_warning_min: int = int(os.getenv("ALERT_FRESHNESS_WARNING_MIN", "120"))     # heures actives
+    freshness_critical_min: int = int(os.getenv("ALERT_FRESHNESS_CRITICAL_MIN", "360"))   # heures actives
+    freshness_offhours_critical_min: int = int(os.getenv("ALERT_FRESHNESS_OFFHOURS_CRITICAL_MIN", "1440"))
+    # Volume minimal attendu par exécution, pendant les heures actives.
     min_records: int = int(os.getenv("ALERT_MIN_RECORDS", "1"))
-    # Lag résiduel des consumers après chargement.
+    # Lag résiduel des consumers juste après chargement (doit être nul).
     max_consumer_lag: int = int(os.getenv("ALERT_MAX_CONSUMER_LAG", "0"))
+    # Lag observé par le DAG de monitoring (entre deux exécutions).
+    lag_warning: int = int(os.getenv("ALERT_LAG_WARNING", "1000"))
+    lag_critical: int = int(os.getenv("ALERT_LAG_CRITICAL", "5000"))
+    # Latence p95 (mise à jour en station -> disponible en base), en minutes.
+    latency_p95_warning_min: int = int(os.getenv("ALERT_LATENCY_P95_WARNING_MIN", "120"))
+    latency_p95_critical_min: int = int(os.getenv("ALERT_LATENCY_P95_CRITICAL_MIN", "240"))
+    # Durée d'un run du DAG d'ingestion, en minutes.
+    dag_duration_warning_min: int = int(os.getenv("ALERT_DAG_DURATION_WARNING_MIN", "15"))
+    # Dernier run réussi du DAG d'ingestion trop ancien (pipeline arrêté / en échec).
+    stale_pipeline_critical_min: int = int(os.getenv("ALERT_STALE_PIPELINE_CRITICAL_MIN", "90"))
+
+
+def _env_bool(name: str, default: str = "false") -> bool:
+    return os.getenv(name, default).strip().lower() in {"1", "true", "yes", "on"}
+
+
+@dataclass(frozen=True)
+class NotifyConfig:
+    """Canaux de notification. Les secrets (URL de webhook, mot de passe SMTP) viennent
+    UNIQUEMENT de l'environnement (.env non versionné) : jamais du code ni du dépôt."""
+    environment: str = os.getenv("ALERT_ENV", "local")
+    # Canal principal : Microsoft Teams (webhook de l'app Workflows / Power Automate).
+    teams_webhook_url: str | None = os.getenv("ALERT_TEAMS_WEBHOOK_URL") or None
+    # Canal optionnel : Slack (Incoming Webhook), comme dans le cours.
+    slack_webhook_url: str | None = os.getenv("ALERT_SLACK_WEBHOOK_URL") or None
+    email_to: list[str] = field(default_factory=lambda: _env_list("ALERT_EMAIL_TO", ""))
+    email_from: str = os.getenv("ALERT_EMAIL_FROM", "fuel-pipeline@localhost")
+    smtp_host: str | None = os.getenv("SMTP_HOST") or None
+    smtp_port: int = int(os.getenv("SMTP_PORT", "25"))
+    smtp_user: str | None = os.getenv("SMTP_USER") or None
+    smtp_password: str | None = os.getenv("SMTP_PASSWORD") or None
+    smtp_starttls: bool = _env_bool("SMTP_STARTTLS")
+    # Anti-fatigue : une alerte toujours active n'est renvoyée qu'après ce délai.
+    cooldown_min: int = int(os.getenv("ALERT_COOLDOWN_MIN", "60"))
+    # Sévérité minimale envoyée sur Slack / email ("info" reste dans les logs).
+    min_severity: str = os.getenv("ALERT_NOTIFY_MIN_SEVERITY", "warning")
+    # Maintenance planifiée : notifications coupées jusqu'à cette date (ISO 8601 UTC).
+    silenced_until: str | None = os.getenv("ALERTS_SILENCED_UNTIL") or None
+    airflow_base_url: str = os.getenv("AIRFLOW_BASE_URL", "http://localhost:8090")
+    kafka_ui_url: str = os.getenv("KAFKA_UI_URL", "http://localhost:8082/ui/clusters/fuel-local")
+    alerts_log_path: Path = PROJECT_DIR / "data" / "output" / "alerts" / "alerts.jsonl"
 
 
 API = ApiConfig()
 KAFKA = KafkaConfig()
 PATHS = PathsConfig()
 ALERTS = AlertThresholds()
+NOTIFY = NotifyConfig()
