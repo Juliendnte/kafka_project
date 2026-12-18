@@ -5,7 +5,8 @@ Projet du module *Collecte & ingestion de données* (M1, YNOV Aix).
 Le pipeline collecte en continu les **prix des carburants** publiés par le Ministère de l'Économie
 (API open data OpenDataSoft) et les transporte dans **Kafka**. Il les **valide** (JSON Schema),
 les **normalise**, les **déduplique** et les historise dans SQLite. Les rejets partent dans une **DLQ**.
-L'ensemble est orchestré par **Airflow** et observable (logs JSON, métriques, alertes, `correlation_id`).
+L'ensemble est orchestré par **Airflow** et observable (logs JSON, métriques, `correlation_id`),
+avec des **alertes sur Microsoft Teams** (déduplication, rappels, résolution, DAG de monitoring).
 
 > **Question métier** : pour un carburant donné, quelles sont les stations les moins chères des
 > Bouches-du-Rhône et comment leurs prix évoluent-ils dans le temps ?
@@ -16,6 +17,7 @@ L'ensemble est orchestré par **Airflow** et observable (logs JSON, métriques, 
 | [docs/02_choix_techniques.md](docs/02_choix_techniques.md) | Étapes 2 à 6 : connecteur, topics/partitions/clés, reprise et doublons, DAG, contrat de données, DLQ, observabilité |
 | [docs/03_tests_et_resultats.md](docs/03_tests_et_resultats.md) | Étape 7 : exécution de bout en bout, scénarios d'erreur, vérifications |
 | [docs/04_soutenance.md](docs/04_soutenance.md) | Trame de soutenance, limites et améliorations |
+| [docs/05_alerting.md](docs/05_alerting.md) | Alerting Teams : SLO et seuils mesurés, anti-fatigue, branchement d'un vrai canal, tests |
 
 ## Architecture en bref
 
@@ -29,13 +31,18 @@ API OpenDataSoft ──(connecteur : reprises, pagination, where incrémental)�
                                   load_to_storage ── INSERT OR IGNORE ──▶ SQLite data/output/fuel_prices.db
                                                                                │
                                         monitor (volumes, rejets, fraîcheur, lag) ──▶ alertes + pipeline_runs
+                                                                               │
+          DAG pipeline_monitoring (fraîcheur, lag, DLQ 1 h, pipeline arrêté) ──▶ Notifier ──▶ Microsoft Teams
 ```
 
 ## Structure du projet
 
 ```
 kafka-airflow/
-├── airflow/dags/fuel_prices_dag.py   # DAG : dépendances, planification, retries, paramètres de démo
+├── airflow/dags/
+│   ├── fuel_prices_dag.py            # DAG : dépendances, planification, retries, paramètres de démo
+│   ├── pipeline_monitoring_dag.py    # DAG de monitoring : surveille l'ingestion, alerte sur Teams
+│   └── utils/alerte.py               # callbacks Airflow partagés (échec définitif, retry, résolution)
 ├── connectors/
 │   ├── http_client.py                # client REST générique : auth, timeouts, reprises + backoff
 │   ├── opendatasoft.py               # pagination OpenDataSoft (réutilisable pour tout dataset ODS)
@@ -48,12 +55,15 @@ kafka-airflow/
 ├── pipeline/
 │   ├── config.py                     # configuration (variables d'environnement)
 │   ├── logging_utils.py              # logs structurés JSON
+│   ├── alert_rules.py                # règles d'alerte : SLO, seuils warning/critical, runbooks
+│   ├── notifier.py                   # dédup, cooldown, résolution, canaux Teams / Slack / email
 │   ├── kafka_io.py                   # topics, producer idempotent, consumer batch, lag
 │   ├── storage.py                    # SQLite idempotent (observations, rejets, runs)
 │   ├── steps.py                      # étapes du pipeline (indépendantes d'Airflow)
-│   └── cli.py                        # run / trace / report / runs
+│   └── cli.py                        # run / trace / report / runs / alerts / alert-test / health
+├── monitoring/teams_webhook_mock.py  # faux Teams local pour la démo
 ├── kafka/scripts/                    # create_topics, producer, consumer, check_distribution
-├── tests/                            # pytest (20 tests) + fixture API réelle
+├── tests/                            # pytest (33 tests) + fixture API réelle
 ├── data/input/                       # zone d'atterrissage brute (JSONL par run), hors Git
 ├── data/output/                      # SQLite + métriques JSON, hors Git
 ├── docs/
@@ -86,6 +96,7 @@ docker compose ps
 |---|---|
 | Airflow | http://localhost:8090 (admin / admin, **local uniquement**) |
 | Kafka UI | http://localhost:8082 |
+| Faux Teams (alertes reçues) | http://localhost:8099 |
 | Kafka depuis la machine hôte | `localhost:9094` (dans Docker : `kafka:29092`) |
 
 Les ports ont été choisis pour ne pas entrer en conflit avec une autre stack Kafka/Airflow (9092/8080/8081).
@@ -114,7 +125,9 @@ Tout se règle par variables d'environnement (`.env`, voir `.env.example`) :
 | `FUEL_API_MAX_RETRIES` / `FUEL_API_BACKOFF_BASE_S` / `FUEL_API_TIMEOUT_S` | `4` / `1` / `20` | Politique de reprise du connecteur |
 | `KAFKA_BOOTSTRAP_SERVERS` | `localhost:9094` | Broker vu de l'hôte (forcé à `kafka:29092` dans Airflow) |
 | `TOPIC_DATA_PARTITIONS` / `TOPIC_DLQ_PARTITIONS` | `3` / `1` | Partitions (si les topics sont créés par le pipeline) |
-| `ALERT_*` | voir `.env.example` | Seuils d'alerte (taux DLQ, fraîcheur, volume, lag) |
+| `ALERT_TEAMS_WEBHOOK_URL` | vide (faux Teams local) | URL du webhook Teams (Workflows). **Secret** : uniquement dans `.env` |
+| `ALERT_COOLDOWN_MIN` / `ALERTS_SILENCED_UNTIL` | `60` / vide | Rappel d'une alerte active, silence de maintenance |
+| `ALERT_*` (seuils) | voir `.env.example` | Seuils d'alerte (taux DLQ, fraîcheur, volume, lag, latence, durée, pipeline arrêté) |
 
 Après une modification du `.env`, relancer la stack :
 
@@ -171,6 +184,17 @@ sqlite3 data/output/fuel_prices.db "SELECT stage, error_type, errors FROM reject
 Tables SQLite : `price_observations` (historique des prix), `v_latest_prices` (dernier prix par
 station et carburant), `rejected_messages` (DLQ archivée), `pipeline_runs` (métriques et alertes).
 
+### Alertes Teams
+Les alertes arrivent sur le canal Teams configuré (`ALERT_TEAMS_WEBHOOK_URL`) ou, par défaut,
+sur le faux Teams local http://localhost:8099. Le DAG `pipeline_monitoring` tourne tous les quarts d'heure.
+```bash
+docker exec -w /opt/airflow/project fuel-airflow python -m pipeline.cli alert-test
+```
+```bash
+.venv/bin/python -m pipeline.cli alerts
+```
+Brancher un vrai canal Teams et détail des règles : [docs/05_alerting.md](docs/05_alerting.md).
+
 ### Outils Kafka
 ```bash
 .venv/bin/python kafka/scripts/check_distribution.py
@@ -208,7 +232,12 @@ docker exec fuel-airflow airflow dags trigger fuel_prices_ingestion -c '{"simula
 docker exec fuel-airflow airflow dags trigger fuel_prices_ingestion -c '{"inject_invalid_ratio": 0.2, "lookback_hours": 3}'
 ```
 
-3. Idempotence (relancer un run existant ; remplacer la date par celle d'un run réel) :
+3. Échec définitif d'une tâche, puis alerte Teams (~5 min avec les retries) :
+```bash
+docker exec fuel-airflow airflow dags trigger fuel_prices_ingestion -c '{"outage_all_tries": true, "lookback_hours": 2}'
+```
+
+4. Idempotence (relancer un run existant ; remplacer la date par celle d'un run réel) :
 ```bash
 docker exec fuel-airflow airflow tasks clear fuel_prices_ingestion -s 2026-11-27T12:00:00 -e 2026-11-27T12:00:00 -y
 ```

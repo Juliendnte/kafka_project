@@ -216,3 +216,7 @@ Les rejets sont archivés dans la table `rejected_messages` pour être consulté
 
 Une alerte *critical* fait échouer la tâche `quality_gate`, qui apparaît en rouge dans
 Airflow et déclenche `on_failure_callback`.
+
+> Le système d'alerting complet (notifications Teams, DAG de monitoring, seuils mesurés,
+> anti-fatigue) est décrit dans [05_alerting.md](05_alerting.md). Les seuils ci-dessus ont été
+> affinés à partir des mesures réelles (heures actives, latence, durée des runs).

@@ -2,17 +2,20 @@
 
 Résultats obtenus le 27/11/2026 sur la stack Docker locale, avec l'API réelle et le département 13.
 
-## 1. Tests unitaires (`pytest`) : 20 tests
+## 1. Tests unitaires (`pytest`) : 33 tests
 
 ```bash
-.venv/bin/python -m pytest -q      # 20 passed
+.venv/bin/python -m pytest -q      # 33 passed
 ```
 
 | Fichier | Ce qui est vérifié |
 |---|---|
 | `tests/test_connector.py` | reprise sur 503, timeout puis 429 avant succès ; abandon après `max_retries` ; **aucune** reprise sur 400 ; clé API en en-tête ; pagination sur 3 pages (offsets 0/2/4) ; refus au-delà de 10 000 ; clause `where` incrémentale ; structure des messages (1 `correlation_id` par message) ; panne simulée |
 | `tests/test_validation.py` | données réelles valides ; règles de normalisation (millièmes, fuseaux, code postal, casse) ; `event_id` déterministe ; **chaque type de corruption est détecté** ; métadonnées d'erreur explicites |
-| `tests/test_storage_and_alerts.py` | insertion idempotente (rejeu = 0 ligne) ; niveaux d'alerte |
+| `tests/test_storage_and_alerts.py` | insertion idempotente (rejeu = 0 ligne) ; règles d'alerte (jour/nuit, rattrapage, santé) |
+| `tests/test_notifier.py` | carte Teams, reprises du webhook, dédup, cooldown, aggravation, résolution, silence, canal en panne |
+
+Les scénarios d'alerte Teams sont détaillés dans [05_alerting.md](05_alerting.md#5-tests-réalisés-18122026-stack-docker-réelle).
 
 ## 2. Exécution de bout en bout
 

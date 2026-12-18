@@ -28,6 +28,9 @@ docker exec fuel-airflow airflow dags trigger fuel_prices_ingestion -c '{"lookba
 1. `simulate_api_outage=true` : montrer les 4 `source_request_retry` dans le log de l'essai 1, puis la réussite à l'essai 2.
 2. `inject_invalid_ratio=0.2` : DLQ dans Kafka UI, `pipeline.cli trace <correlation_id>`, alerte `dlq_rate`.
 3. *Clear* d'un run : le nombre de lignes ne bouge pas.
+4. `outage_all_tries=true` : 3 retries loggés sans bruit, puis **une** carte Teams `task_failed` ;
+   run normal suivant : carte verte « Alerte résolue ». Montrer http://localhost:8099 et
+   `pipeline.cli alerts` (envoyée / dédupliquée / résolue). Voir [05_alerting.md](05_alerting.md).
 
 ## 6. Limites et améliorations (1 min)
 
@@ -38,7 +41,7 @@ docker exec fuel-airflow airflow dags trigger fuel_prices_ingestion -c '{"lookba
 | At-least-once + dédup en sortie | Transactions Kafka (exactly-once) entre `raw` et `validated` |
 | Les messages sont passés entre tâches via Kafka, les métriques via XCom | Kafka Connect (sink JDBC) pour le chargement |
 | Consumers « batch » lancés par Airflow | Consumer de validation en continu (service dédié) si le besoin devient temps réel |
-| Alertes = logs + échec de `quality_gate` | Export Prometheus (StatsD) + Grafana, notifications Slack ou mail |
+| Alertes Teams avec seuils fixes, stockées dans SQLite | Prometheus + Grafana/Alertmanager, astreinte (PagerDuty), détection d'anomalies sur l'historique |
 | Département 13 seulement (offset limité à 10 000) | Une requête par département en parallèle (dynamic task mapping) pour la France entière |
 | Pas de rejeu automatique de la DLQ | DAG de *redrive* : relire la DLQ, re-valider avec le nouveau contrat, republier |
 | Contrat JSON Schema dans un fichier | Schema Registry (Avro/JSON) avec règles de compatibilité |
