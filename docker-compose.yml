@@ -1,6 +1,6 @@
 # Stack locale : Kafka (KRaft, 1 broker) + Kafka UI + Airflow (standalone).
 # Ports choisis pour ne pas entrer en conflit avec un autre projet Kafka/Airflow local :
-#   Kafka 9094 (hôte) | Kafka UI 8082 | Airflow 8090
+#   Kafka 9094 (hôte) | Kafka UI 8082 | Airflow 8090 | faux Teams 8099
 name: fuel-pipeline
 
 services:
@@ -64,6 +64,17 @@ services:
       kafka:
         condition: service_healthy
 
+  # Faux webhook Teams pour la démo locale (affiche les cartes reçues sur http://localhost:8099).
+  # En vrai, mettre l'URL du workflow Teams dans ALERT_TEAMS_WEBHOOK_URL (.env).
+  teams-mock:
+    image: python:3.12-slim
+    container_name: fuel-teams-mock
+    command: ["python", "-u", "/app/teams_webhook_mock.py", "8099"]
+    ports:
+      - "8099:8099"
+    volumes:
+      - ./monitoring/teams_webhook_mock.py:/app/teams_webhook_mock.py:ro
+
   airflow:
     image: apache/airflow:2.10.5
     container_name: fuel-airflow
@@ -87,6 +98,9 @@ services:
       # Prioritaires sur .env : à l'intérieur de Docker, Kafka s'appelle kafka:29092
       KAFKA_BOOTSTRAP_SERVERS: "kafka:29092"
       PROJECT_DIR: /opt/airflow/project
+      # Alerting : URL Teams prise dans .env si définie, sinon le faux Teams local.
+      ALERT_TEAMS_WEBHOOK_URL: "${ALERT_TEAMS_WEBHOOK_URL:-http://teams-mock:8099/webhook}"
+      AIRFLOW__WEBSERVER__BASE_URL: "${AIRFLOW_BASE_URL:-http://localhost:8090}"
     volumes:
       - airflow_home:/opt/airflow
       - ./airflow/dags:/opt/airflow/dags
@@ -95,6 +109,8 @@ services:
     depends_on:
       kafka-init:
         condition: service_completed_successfully
+      teams-mock:
+        condition: service_started
     command: standalone
     healthcheck:
       test: ["CMD-SHELL", "curl -fs http://localhost:8080/health | grep -q healthy"]
