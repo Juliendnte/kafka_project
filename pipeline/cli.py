@@ -8,6 +8,12 @@
         répond à la question métier : stations les moins chères, prix moyens par ville
     python -m pipeline.cli runs [--last 5]
         historique des exécutions : statut, volumes, alertes
+    python -m pipeline.cli alerts [--last 20]
+        alertes actives + historique des notifications (envoyées, dédupliquées, résolues)
+    python -m pipeline.cli alert-test
+        envoie un message de test sur les canaux configurés (Teams, Slack, email)
+    python -m pipeline.cli health
+        vérifie fraîcheur, lag et DLQ comme le DAG de monitoring (sans notifier)
 """
 from __future__ import annotations
 
@@ -111,6 +117,37 @@ def cmd_runs(args: argparse.Namespace) -> None:
                 print(f"    [{a['severity'].upper()}] {a['name']} = {a['value']} (seuil {a['threshold']}) : {a['message']}")
 
 
+def cmd_alerts(args: argparse.Namespace) -> None:
+    with storage.connect() as conn:
+        firing = conn.execute("SELECT * FROM alert_state WHERE status='firing' ORDER BY severity, first_seen").fetchall()
+        print(f"{len(firing)} alerte(s) active(s) :")
+        for r in firing:
+            print(f"  [{r['severity'].upper():<8}] {r['fingerprint']:<40} depuis {r['first_seen']}"
+                  f"  notifiée {r['notify_count']}x  ({r['source']}) {r['message']}")
+        print(f"\n{args.last} dernières décisions :")
+        for r in conn.execute("SELECT * FROM alert_events ORDER BY id DESC LIMIT ?", (args.last,)):
+            ch = json.loads(r["channels"]) if r["channels"] else {}
+            channels = " ".join(f"{k}={v}" for k, v in ch.items())
+            print(f"  {r['ts']}  {r['action']:<10} {r['severity']:<8} {r['fingerprint']:<40} {channels}")
+
+
+def cmd_alert_test(_args: argparse.Namespace) -> None:
+    from pipeline.notifier import Notifier
+
+    notifier = Notifier()
+    print("Canaux configurés :", [c.name for c in notifier.channels])
+    print(json.dumps(notifier.send_test(), indent=2, ensure_ascii=False))
+
+
+def cmd_health(_args: argparse.Namespace) -> None:
+    from pipeline.steps import check_health
+
+    report = check_health(notify=False)
+    print(json.dumps({"status": report["status"], "health": report["health"],
+                      "alerts": [{k: a[k] for k in ("severity", "fingerprint", "message")}
+                                 for a in report["alerts"]]}, indent=2, ensure_ascii=False))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="pipeline.cli")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -130,6 +167,11 @@ def main() -> None:
     p = sub.add_parser("runs")
     p.add_argument("--last", type=int, default=5)
     p.set_defaults(func=cmd_runs)
+    p = sub.add_parser("alerts")
+    p.add_argument("--last", type=int, default=20)
+    p.set_defaults(func=cmd_alerts)
+    sub.add_parser("alert-test").set_defaults(func=cmd_alert_test)
+    sub.add_parser("health").set_defaults(func=cmd_health)
     args = ap.parse_args()
     args.func(args)
 

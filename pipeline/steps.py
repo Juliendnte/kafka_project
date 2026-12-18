@@ -9,7 +9,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -18,12 +18,14 @@ from confluent_kafka import Message
 from connectors.fault_injection import corrupt_messages, install_outage
 from connectors.fuel_prices import FuelPricesConnector
 from pipeline import storage
-from pipeline.config import ALERTS, KAFKA, PATHS
+from pipeline.alert_rules import evaluate_health, evaluate_run, worst_status
+from pipeline.config import KAFKA, NOTIFY, PATHS
 from pipeline.kafka_io import (
     DeliveryTracker, consume_until_end, consumer_lag, flush_or_raise, headers_to_dict,
     make_producer, produce_json,
 )
 from pipeline.logging_utils import get_logger, set_context
+from pipeline.notifier import Notifier
 from validation.normalize import NormalizationError, flatten_raw_message
 from validation.validator import validate_observation
 
@@ -226,43 +228,31 @@ def _minutes_since(iso: str | None, now: datetime) -> float | None:
     return round((now - dt).total_seconds() / 60, 1)
 
 
-def evaluate_alerts(m: dict[str, Any]) -> list[dict[str, Any]]:
-    alerts = []
-
-    def add(severity: str, name: str, value: Any, threshold: Any, message: str) -> None:
-        alerts.append({"severity": severity, "name": name, "value": value,
-                       "threshold": threshold, "message": message})
-
-    if m["extracted_records"] < ALERTS.min_records:
-        add("warning", "low_volume", m["extracted_records"], ALERTS.min_records,
-            "la source n'a renvoyé aucune station mise à jour sur la fenêtre")
-    rate = m["dlq_rate"]
-    if rate >= ALERTS.dlq_rate_critical:
-        add("critical", "dlq_rate", rate, ALERTS.dlq_rate_critical, "taux de rejet anormalement élevé")
-    elif rate >= ALERTS.dlq_rate_warning:
-        add("warning", "dlq_rate", rate, ALERTS.dlq_rate_warning, "taux de rejet au-dessus du seuil")
-    fresh = m["freshness_minutes"]
-    if fresh is None or fresh >= ALERTS.freshness_critical_min:
-        add("critical", "freshness", fresh, ALERTS.freshness_critical_min,
-            "aucune donnée récente : source figée ou pipeline bloqué")
-    elif fresh >= ALERTS.freshness_warning_min:
-        add("warning", "freshness", fresh, ALERTS.freshness_warning_min, "données moins fraîches qu'attendu")
-    for group, lag in m["consumer_lag"].items():
-        if lag > ALERTS.max_consumer_lag:
-            add("warning", "consumer_lag", lag, ALERTS.max_consumer_lag, f"retard résiduel du groupe {group}")
-    if m.get("api_retries", 0) > 0:
-        add("info", "api_retries", m["api_retries"], 0, "l'API a nécessité des reprises")
-    return alerts
+def _latency_minutes(conn, run_id: str, window: dict[str, str] | None) -> dict[str, float | None]:
+    """Latence = loaded_at - price_updated_at des prix NOUVEAUX de ce run et mis à jour
+    dans la fenêtre. Les autres carburants d'une station (mis à jour il y a des jours mais
+    jamais vus) sont exclus : leur « latence » mesurerait l'historique, pas le pipeline."""
+    if not window:
+        return {"latency_median_minutes": None, "latency_p95_minutes": None}
+    rows = conn.execute(
+        "SELECT (julianday(loaded_at) - julianday(price_updated_at)) * 1440 FROM price_observations "
+        "WHERE run_id = ? AND price_updated_at >= ? ORDER BY 1", (run_id, window["start"])).fetchall()
+    values = [r[0] for r in rows]
+    if not values:
+        return {"latency_median_minutes": None, "latency_p95_minutes": None}
+    pick = lambda q: round(values[int(q * (len(values) - 1))], 1)  # noqa: E731
+    return {"latency_median_minutes": pick(0.5), "latency_p95_minutes": pick(0.95)}
 
 
 def monitor(run_id: str, window: dict[str, str], extract_m: dict, validate_m: dict,
-            load_m: dict) -> dict[str, Any]:
+            load_m: dict, *, notify: bool = True, context: dict[str, Any] | None = None) -> dict[str, Any]:
     set_context(run_id=run_id, stage="monitor")
     now = _now()
     with storage.connect() as conn:
         db_max = conn.execute("SELECT MAX(price_updated_at) FROM price_observations").fetchone()[0]
         db_rows = conn.execute("SELECT COUNT(*) FROM price_observations").fetchone()[0]
         db_rejected = conn.execute("SELECT COUNT(*) FROM rejected_messages").fetchone()[0]
+        latency = _latency_minutes(conn, run_id, window)
 
     candidates = [x for x in (extract_m.get("source_max_price_updated_at"), db_max) if x]
     latest = max((datetime.fromisoformat(x.replace("Z", "+00:00")) for x in candidates), default=None)
@@ -284,13 +274,16 @@ def monitor(run_id: str, window: dict[str, str], extract_m: dict, validate_m: di
             "raw": extract_m.get("raw_partition_distribution"),
             "validated": validate_m.get("validated_partition_distribution"),
         },
+        **latency,
         "storage_total_observations": db_rows,
         "storage_total_rejected": db_rejected,
         "measured_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
-    alerts = evaluate_alerts(metrics)
-    status = "critical" if any(a["severity"] == "critical" for a in alerts) else (
-        "warning" if any(a["severity"] == "warning" for a in alerts) else "ok")
+    alert_objs, evaluated = evaluate_run(metrics, window, now)
+    for a in alert_objs:
+        _enrich(a, context, run_id=run_id, window=window, metrics=metrics)
+    status = worst_status(alert_objs)
+    alerts = [a.to_dict() for a in alert_objs]
 
     with storage.connect() as conn:
         storage.save_run(conn, run_id, window, status, metrics, alerts)
@@ -299,8 +292,124 @@ def monitor(run_id: str, window: dict[str, str], extract_m: dict, validate_m: di
     out.write_text(json.dumps({"run_id": run_id, "window": window, "status": status,
                                "metrics": metrics, "alerts": alerts}, indent=2, ensure_ascii=False))
 
-    for a in alerts:
-        level = {"critical": 40, "warning": 30}.get(a["severity"], 20)
-        log.log(level, "alert", extra={"alert": a})
+    notifications = Notifier().process(alert_objs, evaluated, source="ingestion") if notify else {}
     log.info("run_summary", extra={"status": status, "metrics": metrics, "metrics_file": str(out)})
-    return {"status": status, "metrics": metrics, "alerts": alerts, "metrics_file": str(out)}
+    return {"status": status, "metrics": metrics, "alerts": alerts, "metrics_file": str(out),
+            "notifications": {k: v for k, v in notifications.items() if v}}
+
+
+# --------------------------------------------------------------------------- détails des alertes
+def _rejections(run_id: str | None, since: str | None = None, limit: int = 5) -> tuple[dict, list[str]]:
+    """Rejets par règle et exemples de correlation_id (pour un run ou depuis une date)."""
+    where, args = ("run_id = ?", (run_id,)) if run_id else ("failed_at >= ?", (since,))
+    with storage.connect() as conn:
+        rows = conn.execute(f"SELECT stage, errors, correlation_id FROM rejected_messages WHERE {where}",
+                            args).fetchall()
+    by_rule: dict[str, int] = {}
+    corr: list[str] = []
+    for r in rows:
+        errors = json.loads(r["errors"]) or [{}]
+        label = f"{r['stage']} · {errors[0].get('field', '?')} ({errors[0].get('rule', '?')})"
+        by_rule[label] = by_rule.get(label, 0) + 1
+        if r["correlation_id"] and r["correlation_id"] not in corr and len(corr) < limit:
+            corr.append(r["correlation_id"])
+    top = dict(sorted(by_rule.items(), key=lambda kv: -kv[1])[:5])
+    return top, corr
+
+
+def _enrich(alert, context: dict[str, Any] | None, *, run_id: str | None = None,
+            window: dict[str, str] | None = None, metrics: dict | None = None,
+            health: dict | None = None) -> None:
+    """Ajoute à l'alerte le contexte d'exécution (DAG, run, tâche, liens) et les détails
+    utiles au diagnostic de CETTE règle."""
+    ctx = json.loads(json.dumps(context or {}, default=str))  # copie indépendante par alerte
+    ctx.setdefault("links", {})
+    details: dict[str, Any] = {}
+    if window:
+        details["Fenêtre extraite"] = f"{window['start']} → {window['end']}"
+    name = alert.name
+    if name == "dlq_rate":
+        top, corr = _rejections(run_id, since=None if run_id else
+                                (_now() - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ"))
+        if metrics:
+            details["Messages routés (run)"] = f"{metrics['valid']} valides / {metrics['invalid']} rejetés"
+        if health:
+            details["Messages routés (1 h)"] = f"{health['valid_1h']} valides / {health['rejected_1h']} rejetés"
+        for label, n in top.items():
+            details[f"Rejets : {label}"] = n
+        ctx["correlation_ids"] = corr
+        ctx["links"][f"Topic DLQ {KAFKA.topic_dlq} (Kafka UI)"] = (
+            f"{NOTIFY.kafka_ui_url}/all-topics/{KAFKA.topic_dlq}/messages")
+    elif name == "freshness":
+        source = metrics or health or {}
+        details["Âge du dernier prix"] = f"{source.get('freshness_minutes')} min"
+    elif name in ("consumer_lag", "consumer_lag_after_load"):
+        lags = (metrics or health or {}).get("consumer_lag", {})
+        details.update({f"Lag {g}": v for g, v in lags.items()})
+        ctx["links"]["Consumer groups (Kafka UI)"] = f"{NOTIFY.kafka_ui_url}/consumer-groups"
+    elif name == "low_volume" and metrics:
+        details["Requêtes API"] = metrics.get("api_requests")
+    elif name == "latency_p95" and metrics:
+        details["Latence médiane"] = f"{metrics.get('latency_median_minutes')} min"
+    elif name in ("pipeline_stale", "dag_run_duration") and health:
+        details["Dernier run réussi"] = health.get("last_success_run_id")
+        details["Runs récents"] = ", ".join(f"{r['run_id']} ({r['state']})"
+                                            for r in health.get("recent_runs", [])[:3])
+    if metrics:
+        details["Volumes du run"] = (f"{metrics['extracted_records']} stations · {metrics['valid']} prix valides"
+                                     f" · {metrics['invalid']} rejetés · {metrics['inserted']} insérés")
+    if run_id and "run_id" not in ctx:
+        ctx["run_id"] = run_id
+    ctx["details"] = {k: v for k, v in details.items() if v not in (None, "")}
+    alert.context.update(ctx)
+
+
+# --------------------------------------------------------------------------- health (DAG monitoring)
+def collect_health(airflow_state: dict[str, Any] | None = None) -> dict[str, Any]:
+    """État global du pipeline, mesuré hors de tout run d'ingestion."""
+    now = _now()
+    since = (now - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    with storage.connect() as conn:
+        db_max = conn.execute("SELECT MAX(price_updated_at) FROM price_observations").fetchone()[0]
+        # Volumes routés par les runs de la dernière heure (valides + rejetés). On ne compte
+        # pas les lignes insérées : les doublons ignorés fausseraient le dénominateur.
+        valid_1h, rejected_1h = conn.execute(
+            "SELECT COALESCE(SUM(json_extract(metrics, '$.valid')), 0), "
+            "COALESCE(SUM(json_extract(metrics, '$.invalid')), 0) FROM pipeline_runs WHERE updated_at >= ?",
+            (since,)).fetchone()
+        loaded_1h = conn.execute("SELECT COUNT(*) FROM price_observations WHERE loaded_at >= ?",
+                                 (since,)).fetchone()[0]
+    routed = valid_1h + rejected_1h
+    health = {
+        "measured_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "freshness_minutes": _minutes_since(db_max, now),
+        "consumer_lag": {
+            KAFKA.group_validator: consumer_lag(KAFKA.topic_raw, KAFKA.group_validator),
+            KAFKA.group_loader: consumer_lag(KAFKA.topic_validated, KAFKA.group_loader),
+            KAFKA.group_dlq_archiver: consumer_lag(KAFKA.topic_dlq, KAFKA.group_dlq_archiver),
+        },
+        "valid_1h": valid_1h,
+        "rejected_1h": rejected_1h,
+        "inserted_1h": loaded_1h,
+        "routed_1h": routed,
+        "dlq_rate_1h": round(rejected_1h / routed, 4) if routed else 0.0,
+        **(airflow_state or {}),
+    }
+    log.info("health_collected", extra={"health": health})
+    return health
+
+
+def check_health(airflow_state: dict[str, Any] | None = None, notify: bool = True,
+                 context: dict[str, Any] | None = None) -> dict[str, Any]:
+    set_context(stage="health")
+    health = collect_health(airflow_state)
+    alert_objs, evaluated = evaluate_health(health)
+    if airflow_state is None:  # hors Airflow (CLI) : l'état des DAG n'est pas connu
+        evaluated -= {"pipeline_stale", "dag_run_duration"}
+        alert_objs = [a for a in alert_objs if a.name not in {"pipeline_stale", "dag_run_duration"}]
+    for a in alert_objs:
+        _enrich(a, context, health=health)
+    notifications = Notifier().process(alert_objs, evaluated, source="monitoring") if notify else {}
+    return {"status": worst_status(alert_objs), "health": health,
+            "alerts": [a.to_dict() for a in alert_objs],
+            "notifications": {k: v for k, v in notifications.items() if v}}
