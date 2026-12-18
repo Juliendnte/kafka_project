@@ -12,11 +12,11 @@ sont éliminés par `event_id` (dédup + insertion idempotente).
 Paramètres (Trigger DAG w/ config) :
     lookback_hours        chevauchement de fenêtre (défaut 1 h ; ex. 48 pour un 1er chargement)
     simulate_api_outage   true -> l'API répond 503 au 1er essai (démo reprises)
+    outage_all_tries      true -> l'API répond 503 à tous les essais (démo alerte Teams)
     inject_invalid_ratio  0..1 -> part de messages corrompus (démo DLQ)
 """
 from __future__ import annotations
 
-import json
 import os
 import sys
 from datetime import datetime, timedelta, timezone
@@ -25,19 +25,11 @@ from airflow.decorators import dag, task
 from airflow.exceptions import AirflowFailException
 from airflow.models.param import Param
 
+from utils.alerte import alert_teams, log_retry, resolve_task_alerts, task_context
+
 PROJECT_DIR = os.getenv("PROJECT_DIR", "/opt/airflow/project")
 if PROJECT_DIR not in sys.path:
     sys.path.append(PROJECT_DIR)
-
-
-def _alert_on_failure(context) -> None:
-    """Callback d'échec : log structuré exploitable par un outil d'alerting."""
-    ti = context["task_instance"]
-    print(json.dumps({
-        "level": "ERROR", "event": "task_failed", "alert": True,
-        "dag_id": ti.dag_id, "task_id": ti.task_id, "run_id": ti.run_id,
-        "try_number": ti.try_number, "exception": str(context.get("exception")),
-    }, ensure_ascii=False))
 
 
 @dag(
@@ -54,11 +46,15 @@ def _alert_on_failure(context) -> None:
         "retry_exponential_backoff": True,
         "max_retry_delay": timedelta(minutes=10),
         "execution_timeout": timedelta(minutes=15),
-        "on_failure_callback": _alert_on_failure,
+        # Alerte Teams seulement sur échec DÉFINITIF ; un retry est juste loggé.
+        "on_failure_callback": alert_teams,
+        "on_retry_callback": log_retry,
     },
+    on_success_callback=resolve_task_alerts,
     params={
         "lookback_hours": Param(1, type="number", minimum=0, maximum=168),
         "simulate_api_outage": Param(False, type="boolean"),
+        "outage_all_tries": Param(False, type="boolean"),
         "inject_invalid_ratio": Param(0.0, type="number", minimum=0, maximum=1),
     },
     tags=["kafka", "ingestion", "api", "carburants"],
@@ -84,7 +80,9 @@ def fuel_prices_ingestion():
         return _extract(
             parse(window["start"]), parse(window["end"]), run_id,
             # La panne simulée ne touche que le 1er essai : le retry Airflow doit réussir.
-            simulate_api_outage=bool(params["simulate_api_outage"]) and ti.try_number == 1,
+            # outage_all_tries : la panne dure -> échec définitif -> alerte Teams (démo).
+            simulate_api_outage=bool(params["outage_all_tries"])
+            or (bool(params["simulate_api_outage"]) and ti.try_number == 1),
             inject_invalid_ratio=float(params["inject_invalid_ratio"]),
         )
 
@@ -99,11 +97,16 @@ def fuel_prices_ingestion():
         return _load(run_id)
 
     @task(retries=1)
-    def monitor(window: dict, extract_m: dict, validate_m: dict, load_m: dict, run_id=None) -> dict:
+    def monitor(window: dict, extract_m: dict, validate_m: dict, load_m: dict, run_id=None,
+                **context) -> dict:
         from pipeline.steps import monitor as _monitor
-        return _monitor(run_id, window, extract_m, validate_m, load_m)
+        # Évalue les règles du run et notifie Teams (avec déduplication / cooldown). Le contexte
+        # Airflow (DAG, run, tâche, fenêtre, liens) est joint à chaque alerte.
+        return _monitor(run_id, window, extract_m, validate_m, load_m, context=task_context(context))
 
-    @task(retries=0)
+    # Pas de callback d'échec ici : les alertes critiques qui font échouer cette tâche ont
+    # déjà été envoyées par `monitor`. Une 2e alerte « task_failed » serait un doublon.
+    @task(retries=0, on_failure_callback=None)
     def quality_gate(report: dict) -> str:
         critical = [a for a in report["alerts"] if a["severity"] == "critical"]
         if critical:
